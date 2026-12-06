@@ -23,6 +23,9 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
+# desk data (file store)
+.data/
+
 # local env files
 .env.local
 .env.development.local

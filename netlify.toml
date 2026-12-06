@@ -1,3 +1,15 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+# Next.js 14 on the current Netlify Next runtime. Do not pin @netlify/plugin-nextjs;
+# Netlify installs the runtime. Do not put real secrets in this file.
+[build]
+  command = "next build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# Deploy-button prompts only. They do not overwrite env vars on an existing site.
 [template.environment]
   STYTCH_PROJECT_ENV = "test"
   STYTCH_PROJECT_ID = "YOUR_STYTCH_PROJECT_ID"

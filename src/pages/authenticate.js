@@ -1,49 +1,42 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
-import { useStytchUser, useStytch } from "@stytch/nextjs";
+import { useStytch, useStytchUser } from "@stytch/nextjs";
 
-const OAUTH_TOKEN = "oauth";
-const MAGIC_LINKS_TOKEN = "magic_links";
+const SESSION_MINUTES = 480;
+let started = false;
 
-/*
-During both the Magic link and OAuth flow, Stytch will redirect the user back to your application to a specified redirect URL (see Login.js). 
-Stytch will append query parameters to the redirect URL which are then used to complete the authentication flow. 
-A redirect URL for this example app will look something like: http://localhost:8888/authenticate?stytch_token_type=magic_links&token=abc123
-
-The AuthenticatePage will detect the presence of a token in the query parameters, and attempt to authenticate it.
-On successful authentication, a session will be created and the user will be redirect to /profile
-*/
-const Authenticate = () => {
-  const { user, isInitialized } = useStytchUser();
-  const stytch = useStytch();
+export default function AuthenticatePage() {
   const router = useRouter();
+  const stytch = useStytch();
+  const { user, isInitialized } = useStytchUser();
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    if (stytch && !user && isInitialized) {
-      const stytch_token_type = router?.query?.stytch_token_type?.toString();
-      const token = router?.query?.token?.toString();
-      if (token && stytch_token_type === OAUTH_TOKEN) {
-        stytch.oauth.authenticate(token, {
-          session_duration_minutes: 60,
-        });
-      } else if (token && stytch_token_type === MAGIC_LINKS_TOKEN) {
-        stytch.magicLinks.authenticate(token, {
-          session_duration_minutes: 60,
-        });
-      }
-    }
-  }, [isInitialized, router, stytch, user]);
+    if (!router.isReady || !stytch || started) return;
+    const token = router.query.token?.toString();
+    const type = router.query.stytch_token_type?.toString();
+    if (!token) return;
+    started = true;
+    const done = { session_duration_minutes: SESSION_MINUTES };
+    const request = type === "oauth"
+      ? stytch.oauth.authenticate(token, done)
+      : stytch.magicLinks.authenticate(token, done);
+    request.catch(() => {
+      started = false;
+      setError("That link has expired. Request a new one.");
+    });
+  }, [router.isReady, router.query, stytch]);
 
   useEffect(() => {
-    if (!isInitialized) {
-      return;
-    }
-    if (user) {
-      router.replace("/profile");
-    }
-  }, [router, user, isInitialized]);
+    if (isInitialized && user) router.replace("/dashboard");
+  }, [isInitialized, user, router]);
 
-  return null;
-};
-
-export default Authenticate;
+  return (
+    <main className="auth-wait">
+      <div className="login-card">
+        <h1>Signing you in</h1>
+        {error ? <p className="banner">{error}</p> : <p className="fine">Checking the link with Stytch.</p>}
+      </div>
+    </main>
+  );
+}
