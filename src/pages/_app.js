@@ -1,33 +1,28 @@
-import "src/styles/stytch.css";
+import "src/styles/dashboard.css";
 import Head from "next/head";
+import { Fraunces, Outfit } from "next/font/google";
 import { StytchProvider } from "@stytch/nextjs";
 import { createStytchUIClient } from "@stytch/nextjs/ui";
 
-// We initialize the Stytch client using our project's public token which can be found in the Stytch dashboard
+const display = Fraunces({ subsets: ["latin"], variable: "--font-display" });
+const sans = Outfit({ subsets: ["latin"], variable: "--font-sans" });
+
 const stytch = createStytchUIClient(
-  process.env.NEXT_PUBLIC_STYTCH_PUBLIC_TOKEN,
+  process.env.NEXT_PUBLIC_STYTCH_PUBLIC_TOKEN || "public-token-test-placeholder-not-real",
 );
 
 export default function App({ Component, pageProps }) {
   return (
-    <>
+    <div className={`${display.variable} ${sans.variable}`}>
       <Head>
-        <title>Stytch Netlify Example</title>
-        <meta
-          name="description"
-          content="An example Next.js application using Stytch for authentication"
-        />
+        <title>Inner Turn desk</title>
+        <meta name="robots" content="noindex, nofollow" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <link rel="icon" href="/favicon.svg" />
       </Head>
-      {/* Wrap the application with StytchProvider to make the SDK available in children components */}
       <StytchProvider stytch={stytch}>
-        <main>
-          <div className="container">
-            <Component {...pageProps} />
-          </div>
-        </main>
+        <Component {...pageProps} />
       </StytchProvider>
-    </>
+    </div>
   );
 }
